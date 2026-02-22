@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SolveSphere - শিক্ষা প্ল্যাটফর্ম</title>
+    <meta name="description" content="SSC থেকে বিশ্ববিদ্যালয় ভর্তি পর্যন্ত সেরা শিক্ষা প্ল্যাটফর্ম" />
+    <meta name="author" content="SolveSphere" />
+    <meta name="theme-color" content="#8b5cf6" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+
+    <!-- PWA -->
+    <link rel="manifest" id="pwa-manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" id="apple-touch-icon" href="/logo.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SolveSphere" />
+
+    <!-- Open Graph - For social sharing -->
+    <meta property="og:title" content="SolveSphere - শিক্ষা প্ল্যাটফর্ম" />
+    <meta property="og:description" content="SSC থেকে বিশ্ববিদ্যালয় ভর্তি পর্যন্ত সেরা শিক্ষা প্ল্যাটফর্ম" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/logo.png" />
+    <meta property="og:url" content="https://edu-forge-engine.lovable.app" />
+    <meta property="og:site_name" content="SolveSphere" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@SolveSphere" />
+    <meta name="twitter:title" content="SolveSphere - শিক্ষা প্ল্যাটফর্ম" />
+    <meta name="twitter:description" content="SSC থেকে বিশ্ববিদ্যালয় ভর্তি পর্যন্ত সেরা শিক্ষা প্ল্যাটফর্ম" />
+    <meta name="twitter:image" content="/logo.png" />
+
+    <!-- Instant settings loader - runs before React -->
+    <script>
+      (function() {
+        try {
+          var cached = localStorage.getItem('site_settings_cache');
+          if (cached) {
+            var parsed = JSON.parse(cached);
+            if ((parsed.version === 'v2' || parsed.version === 'v3') && parsed.data) {
+              var settings = parsed.data;
+              var general = settings.general || {};
+              var meta = settings.meta || {};
+              var pwa = settings.pwa || {};
+              
+              // Update title instantly
+              if (general.site_name) {
+                document.title = general.site_name + ' - শিক্ষা প্ল্যাটফর্ম';
+              }
+              
+              // Update favicon instantly
+              if (general.favicon_url) {
+                var favicon = document.querySelector("link[rel='icon']");
+                if (favicon) {
+                  favicon.href = general.favicon_url;
+                }
+              }
+              
+              // Update meta description
+              if (general.site_description) {
+                var descMeta = document.querySelector("meta[name='description']");
+                if (descMeta) descMeta.content = general.site_description;
+              }
+              
+              // Update OG tags
+              if (meta.og_title) {
+                var ogTitle = document.querySelector("meta[property='og:title']");
+                if (ogTitle) ogTitle.content = meta.og_title;
+              }
+              if (meta.og_description) {
+                var ogDesc = document.querySelector("meta[property='og:description']");
+                if (ogDesc) ogDesc.content = meta.og_description;
+              }
+              if (general.logo_url) {
+                var ogImage = document.querySelector("meta[property='og:image']");
+                if (ogImage) ogImage.content = general.logo_url;
+                var twitterImage = document.querySelector("meta[name='twitter:image']");
+                if (twitterImage) twitterImage.content = general.logo_url;
+              }
+              
+              // Update apple-mobile-web-app-title
+              if (pwa.short_name || general.site_name) {
+                var appleMeta = document.querySelector("meta[name='apple-mobile-web-app-title']");
+                if (appleMeta) appleMeta.content = pwa.short_name || general.site_name;
+              }
+              
+              // Update apple-touch-icon for PWA
+              if (pwa.icon_192_url) {
+                var appleIcon = document.getElementById('apple-touch-icon');
+                if (appleIcon) appleIcon.href = pwa.icon_192_url;
+              }
+              
+              // Update theme color
+              if (pwa.theme_color) {
+                var themeColorMeta = document.querySelector("meta[name='theme-color']");
+                if (themeColorMeta) themeColorMeta.content = pwa.theme_color;
+              }
+              
+              // Update author
+              if (general.site_name) {
+                var authorMeta = document.querySelector("meta[name='author']");
+                if (authorMeta) authorMeta.content = general.site_name;
+              }
+            }
+          }
+        } catch(e) {
+          console.error('Failed to apply cached settings:', e);
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

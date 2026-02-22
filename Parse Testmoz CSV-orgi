@@ -1,0 +1,112 @@
+/ Parse Testmoz CSV
+  const parseTestmozCSV = (text: string): ParsedQuestion[] => {
+    const lines = text.split('\n');
+    const questions: ParsedQuestion[] = [];
+    
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i]?.trim() || '';
+      
+      // Skip empty lines, header, and form fields (type === "short")
+      if (!line || line === 'HTML' || line.includes(',short,')) {
+        i++;
+        continue;
+      }
+      
+      // Check if this is a question line (has ",one," or ",multiple,")
+      if (line.includes(',one,') || line.includes(',multiple,')) {
+        try {
+          // Parse the CSV line properly, handling quoted fields
+          // Format: <p>Question text</p>, points, "one", "<p><img src="..."/></p>"
+          const csvParts = parseCSVLine(line);
+          
+          let questionText = csvParts[0] || '';
+          
+          // Clean HTML from question text (keep img tags for inline images)
+          questionText = cleanHtml(questionText);
+          
+          // Column 3 is explanation (may contain text and images)
+          // Don't extract image from explanation to image_url - keep it in explanation
+          let explanation = '';
+          if (csvParts[3]) {
+            explanation = cleanHtml(csvParts[3]);
+          }
+          
+          // image_url is null - images are now inline in question_text and explanation
+          const imageUrl: string | null = null;
+          
+          // Next 4 lines should be options
+          const options: { key: string; value: string }[] = [];
+          let correctAnswer = '';
+          let hasValidOptions = true;
+          
+          for (let j = 1; j <= 4; j++) {
+            let optionLine = lines[i + j]?.trim() || '';
+            
+            if (!optionLine) {
+              hasValidOptions = false;
+              break;
+            }
+            
+            const isCorrect = optionLine.startsWith('*');
+            let optionText = optionLine;
+            
+            if (isCorrect) {
+              optionText = optionLine.substring(1); // Remove the * marker
+            }
+            
+            // Remove leading comma if present
+            if (optionText.startsWith(',')) {
+              optionText = optionText.substring(1);
+            }
+            
+            // Handle multiline options (CSV might have newlines inside quoted fields)
+            // If optionText starts with " but doesn't end with ", keep reading lines
+            if (optionText.startsWith('"') && !optionText.endsWith('"')) {
+              let nextLineIdx = i + j + 1;
+              while (nextLineIdx < lines.length && !optionText.endsWith('"')) {
+                optionText += ' ' + (lines[nextLineIdx]?.trim() || '');
+                nextLineIdx++;
+              }
+            }
+            
+            optionText = cleanHtml(optionText);
+            
+            const key = ['a', 'b', 'c', 'd'][j - 1];
+            options.push({ key, value: optionText });
+            
+            if (isCorrect) {
+              correctAnswer = key;
+            }
+          }
+          
+          // Validate question
+          const isValid = hasValidOptions && 
+                         questionText.length > 0 && 
+                         options.length === 4 && 
+                         correctAnswer !== '' &&
+                         options.every(opt => opt.value.length > 0);
+          
+          questions.push({
+            question_text: questionText,
+            options,
+            correct_answer: correctAnswer,
+            explanation,
+            difficulty: 'medium', // Default to medium
+            image_url: imageUrl,
+            isValid,
+            error: !isValid ? 'প্রশ্ন বা অপশন অসম্পূর্ণ' : undefined,
+            selected: isValid,
+          });
+          
+          i += 5; // Move past question + 4 options
+        } catch (error) {
+          i++;
+        }
+      } else {
+        i++;
+      }
+    }
+    
+    return questions;
+  };
