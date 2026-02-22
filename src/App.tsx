@@ -71,6 +71,7 @@ import FormPage from "./pages/FormPage";
 import AdminForms from "./pages/admin/AdminForms";
 import AdminFormBuilder from "./pages/admin/AdminFormBuilder";
 import AdminFormResponses from "./pages/admin/AdminFormResponses";
+import AuthCallback from "./pages/AuthCallback";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -129,6 +130,7 @@ const App = () => {
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
